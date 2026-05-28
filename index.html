@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Henry's Backrooms · Choose Your Unit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --wall:       #C8A93D;
+      --wall-deep:  #8A6418;
+      --ceiling:    #E8E2C8;
+      --tile-grout: #9A8E62;
+      --ink:        #1F1A0A;
+      --ink-soft:   #3F3514;
+      --ink-muted:  #6B5A24;
+      --fluoro-hot: #FFE07A;
+      --fluoro-pm:  #FFC85A;
+      --door-yellow:#A98225;
+      --door-amber: #8B5E1A;
+      --exit:       #C0392B;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background-color: var(--wall);
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0,0,0,0.04) 0 1px,
+          transparent 1px 4px,
+          rgba(255,255,255,0.05) 4px 5px,
+          transparent 5px 28px
+        );
+      overflow-x: hidden;
+    }
+
+    .ceiling {
+      position: relative;
+      height: 96px;
+      background:
+        repeating-linear-gradient(90deg, var(--ceiling) 0 118px, var(--tile-grout) 118px 122px),
+        repeating-linear-gradient(0deg,  var(--ceiling) 0 92px,  var(--tile-grout) 92px 96px);
+      border-bottom: 3px solid rgba(0,0,0,0.18);
+      box-shadow:
+        inset 0 -8px 18px rgba(0,0,0,0.18),
+        0 6px 18px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .ceiling::before, .ceiling::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      width: 30%; height: 38px;
+      background: linear-gradient(180deg, #FFFEEC, var(--fluoro-hot));
+      border: 2px solid rgba(0,0,0,0.25);
+      border-radius: 4px;
+      box-shadow:
+        0 0 30px rgba(255, 224, 122, 0.85),
+        0 0 80px rgba(255, 214, 102, 0.4);
+      animation: flicker 5.5s infinite;
+    }
+
+    .ceiling::before { left: 8%; }
+    .ceiling::after  { right: 8%; animation-delay: -2.7s; }
+
+    @keyframes flicker {
+      0%, 92%, 100% { opacity: 1; }
+      93% { opacity: 0.45; }
+      94% { opacity: 1; }
+      95% { opacity: 0.7; }
+      96% { opacity: 1; }
+    }
+
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .level-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: var(--fluoro-hot);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 6px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 0 var(--ink-soft);
+    }
+
+    .level-tag .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--fluoro-hot);
+      box-shadow: 0 0 12px var(--fluoro-hot);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    h1 {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      line-height: 1.05;
+      color: var(--ink);
+      text-shadow:
+        2px 2px 0 #D4B048,
+        4px 4px 0 rgba(0,0,0,0.18);
+    }
+
+    .subtitle {
+      margin-top: 14px;
+      font-size: clamp(0.95rem, 2.3vw, 1.08rem);
+      font-weight: 700;
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin: 14px auto 0;
+      line-height: 1.4;
+    }
+
+    /* Doors */
+    .doors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      margin-top: 36px;
+    }
+
+    .door {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s;
+    }
+
+    .door:hover { transform: translateY(-6px); }
+
+    .door-svg {
+      width: 100%;
+      max-width: 320px;
+      filter: drop-shadow(0 14px 24px rgba(0,0,0,0.4));
+    }
+
+    .door-label {
+      margin-top: 18px;
+      background: var(--ink);
+      color: var(--fluoro-hot);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 10px 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+      transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .door:hover .door-label {
+      background: var(--fluoro-hot);
+      color: var(--ink);
+    }
+
+    .door:active .door-label {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+    }
+
+    .door-sub {
+      margin-top: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      color: var(--ink-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 600px) {
+      .doors { grid-template-columns: 1fr; gap: 30px; }
+      .door-svg { max-width: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ceiling" aria-hidden="true"></div>
+
+<div class="page">
+
+  <header class="header">
+    <div class="level-tag"><span class="dot"></span>LEVEL 0 · DOOR SELECT</div>
+    <h1>Henry's Backrooms</h1>
+    <p class="subtitle">Pick your unit. Morning before school, Afternoon after. Both reset every day.</p>
+  </header>
+
+  <div class="doors">
+
+    <a class="door" href="./morning.html" aria-label="Morning unit">
+      <svg class="door-svg" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dframe-m" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#FFF8D0"/>
+            <stop offset="100%" stop-color="#9A8E62"/>
+          </linearGradient>
+          <linearGradient id="dbody-m" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#A98225"/>
+            <stop offset="100%" stop-color="#6A4E10"/>
+          </linearGradient>
+          <linearGradient id="dlight-m" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#FFFCEA"/>
+            <stop offset="100%" stop-color="#FFE07A"/>
+          </linearGradient>
+        </defs>
+
+        <!-- wall behind door -->
+        <rect x="0" y="0" width="220" height="320" fill="#C8A93D"/>
+
+        <!-- floor strip -->
+        <rect x="0" y="290" width="220" height="30" fill="#A88A28"/>
+
+        <!-- ceiling tile at top -->
+        <rect x="0" y="0" width="220" height="34" fill="#E8E2C8"/>
+        <line x1="0" y1="34" x2="220" y2="34" stroke="#9A8E62" stroke-width="2"/>
+        <!-- light panel -->
+        <rect x="60" y="6" width="100" height="20" rx="2" fill="url(#dlight-m)" stroke="#1F1A0A" stroke-width="1.5">
+          <animate attributeName="opacity" values="1;0.6;1;1;1" dur="4s" repeatCount="indefinite"/>
+        </rect>
+
+        <!-- door frame -->
+        <rect x="36" y="58" width="148" height="240" fill="url(#dframe-m)" stroke="#1F1A0A" stroke-width="2.5"/>
+        <!-- door body -->
+        <rect x="46" y="68" width="128" height="222" fill="url(#dbody-m)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <!-- door panels -->
+        <rect x="58" y="82"  width="104" height="50" fill="none" stroke="#3A2A0E" stroke-width="2.5"/>
+        <rect x="58" y="140" width="104" height="50" fill="none" stroke="#3A2A0E" stroke-width="2.5"/>
+        <rect x="58" y="198" width="104" height="50" fill="none" stroke="#3A2A0E" stroke-width="2.5"/>
+
+        <!-- door knob -->
+        <circle cx="158" cy="180" r="6" fill="#E8C238" stroke="#1F1A0A" stroke-width="2"/>
+        <circle cx="158" cy="180" r="2.5" fill="#FFFAD0"/>
+
+        <!-- EXIT-style sign above door -->
+        <rect x="76" y="40" width="68" height="20" fill="#1F1A0A" stroke="#1F1A0A" stroke-width="2"/>
+        <text x="110" y="55" text-anchor="middle" fill="#FFE07A" font-family="'Space Mono', monospace" font-size="13" font-weight="700">MORNING</text>
+
+        <!-- sun glow inside top panel -->
+        <circle cx="110" cy="108" r="14" fill="#FFE07A" opacity="0.9"/>
+        <circle cx="110" cy="108" r="6" fill="#FFFCEA"/>
+        <g stroke="#FFE07A" stroke-width="2.5" stroke-linecap="round">
+          <line x1="110" y1="86" x2="110" y2="92"/>
+          <line x1="110" y1="124" x2="110" y2="130"/>
+          <line x1="88"  y1="108" x2="94"  y2="108"/>
+          <line x1="126" y1="108" x2="132" y2="108"/>
+          <line x1="94"  y1="92"  x2="98"  y2="96"/>
+          <line x1="122" y1="120" x2="126" y2="124"/>
+          <line x1="126" y1="92"  x2="122" y2="96"/>
+          <line x1="98"  y1="120" x2="94"  y2="124"/>
+        </g>
+      </svg>
+      <div class="door-label">Morning →</div>
+      <div class="door-sub">5 checks · before school</div>
+    </a>
+
+    <a class="door" href="./afternoon.html" aria-label="Afternoon unit">
+      <svg class="door-svg" viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dframe-a" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#F0E8C0"/>
+            <stop offset="100%" stop-color="#7A6E40"/>
+          </linearGradient>
+          <linearGradient id="dbody-a" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#8B5E1A"/>
+            <stop offset="100%" stop-color="#4A2F0A"/>
+          </linearGradient>
+          <linearGradient id="dlight-a" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#FFF6CC"/>
+            <stop offset="100%" stop-color="#FFC85A"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="220" height="320" fill="#B8862A"/>
+        <rect x="0" y="290" width="220" height="30" fill="#8A6418"/>
+
+        <rect x="0" y="0" width="220" height="34" fill="#E0D9B8"/>
+        <line x1="0" y1="34" x2="220" y2="34" stroke="#8A7E52" stroke-width="2"/>
+        <rect x="60" y="6" width="100" height="20" rx="2" fill="url(#dlight-a)" stroke="#1F1A0A" stroke-width="1.5">
+          <animate attributeName="opacity" values="1;0.55;1;1;1" dur="5s" repeatCount="indefinite"/>
+        </rect>
+
+        <rect x="36" y="58" width="148" height="240" fill="url(#dframe-a)" stroke="#1F1A0A" stroke-width="2.5"/>
+        <rect x="46" y="68" width="128" height="222" fill="url(#dbody-a)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <rect x="58" y="82"  width="104" height="50" fill="none" stroke="#2A1A06" stroke-width="2.5"/>
+        <rect x="58" y="140" width="104" height="50" fill="none" stroke="#2A1A06" stroke-width="2.5"/>
+        <rect x="58" y="198" width="104" height="50" fill="none" stroke="#2A1A06" stroke-width="2.5"/>
+
+        <circle cx="158" cy="180" r="6" fill="#D8A028" stroke="#1F1A0A" stroke-width="2"/>
+        <circle cx="158" cy="180" r="2.5" fill="#FFF6CC"/>
+
+        <rect x="74" y="40" width="72" height="20" fill="#1F1A0A" stroke="#1F1A0A" stroke-width="2"/>
+        <text x="110" y="55" text-anchor="middle" fill="#FFC85A" font-family="'Space Mono', monospace" font-size="12" font-weight="700">AFTERNOON</text>
+
+        <!-- moon inside top panel -->
+        <circle cx="116" cy="108" r="14" fill="#FFC85A" opacity="0.9"/>
+        <path d="M120 96 Q110 108 120 120 Q102 118 102 108 Q102 98 120 96 Z" fill="#1F1A0A" opacity="0.6"/>
+        <!-- tiny stars -->
+        <circle cx="92"  cy="92"  r="1.5" fill="#FFE898"/>
+        <circle cx="138" cy="126" r="1.5" fill="#FFE898"/>
+        <circle cx="98"  cy="124" r="1"   fill="#FFE898"/>
+      </svg>
+      <div class="door-label">Afternoon →</div>
+      <div class="door-sub">4 checks · after school</div>
+    </a>
+
+  </div>
+
+  <div class="footer">Built for Agent Henry · Level 0 · Backrooms Unit Roster</div>
+
+</div>
+
+</body>
+</html>

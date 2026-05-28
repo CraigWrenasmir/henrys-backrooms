@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Henry's Morning · Level 0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --wall:         #C8A93D;
+      --wall-deep:    #A88A28;
+      --wall-light:   #DDBB52;
+      --carpet:       #B8993A;
+      --ceiling:      #E8E2C8;
+      --tile-grout:   #9A8E62;
+      --card:         #F4E9B8;
+      --card-deep:    #E0D399;
+      --card-edge:    #7D6520;
+      --ink:          #1F1A0A;
+      --ink-soft:     #3F3514;
+      --ink-muted:    #6B5A24;
+      --fluoro:       #FFF6C2;
+      --fluoro-hot:   #FFE07A;
+      --exit:         #C0392B;
+      --shadow:       rgba(60, 45, 0, 0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      background-color: var(--wall);
+      /* Backrooms wallpaper: vertical stripes + faint damask */
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0,0,0,0.04) 0 1px,
+          transparent 1px 4px,
+          rgba(255,255,255,0.05) 4px 5px,
+          transparent 5px 28px
+        ),
+        radial-gradient(ellipse 4px 12px at 14px 18px, rgba(255,255,255,0.10), transparent 70%),
+        radial-gradient(ellipse 4px 12px at 14px 50px, rgba(0,0,0,0.10), transparent 70%);
+      background-size: auto, 28px 64px, 28px 64px;
+    }
+
+    /* ─── Fluorescent ceiling strip at top ──────────────── */
+    .ceiling {
+      position: relative;
+      height: 96px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--ceiling) 0 118px,
+          var(--tile-grout) 118px 122px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          var(--ceiling) 0 92px,
+          var(--tile-grout) 92px 96px
+        );
+      border-bottom: 3px solid rgba(0,0,0,0.18);
+      box-shadow:
+        inset 0 -8px 18px rgba(0,0,0,0.18),
+        0 6px 18px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .ceiling::before, .ceiling::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      width: 240px; height: 38px;
+      background: linear-gradient(180deg, #FFFEEC, #FFF1A8);
+      border: 2px solid rgba(0,0,0,0.25);
+      border-radius: 4px;
+      box-shadow:
+        0 0 30px rgba(255, 240, 130, 0.85),
+        0 0 80px rgba(255, 230, 120, 0.4);
+      animation: flicker 5.5s infinite;
+    }
+
+    .ceiling::before { left: 6%; }
+    .ceiling::after  { right: 6%; animation-delay: -2.7s; }
+
+    @keyframes flicker {
+      0%, 92%, 100% { opacity: 1; }
+      93% { opacity: 0.45; }
+      94% { opacity: 1; }
+      95% { opacity: 0.7; }
+      96% { opacity: 1; }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 60px;
+    }
+
+    /* ─── Header ─────────────────────────────── */
+    .header {
+      text-align: center;
+      padding: 36px 20px 24px;
+    }
+
+    .level-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #1F1A0A;
+      color: var(--fluoro-hot);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 6px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 0 var(--ink-soft);
+    }
+
+    .level-tag .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--fluoro-hot);
+      box-shadow: 0 0 12px var(--fluoro-hot);
+      animation: blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    .header h1 {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-shadow:
+        2px 2px 0 var(--wall-light),
+        4px 4px 0 rgba(0,0,0,0.18);
+    }
+
+    .header .subtitle {
+      margin-top: 14px;
+      font-size: clamp(0.95rem, 2.3vw, 1.08rem);
+      font-weight: 700;
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.4;
+    }
+
+    .header .agent-line {
+      margin-top: 14px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Progress bar styled as fluorescent tube ─────────── */
+    .progress-wrap {
+      max-width: 560px;
+      margin: 0 auto 28px;
+      padding: 0 4px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .progress-meta .pct { color: var(--ink); }
+
+    .progress-track {
+      height: 22px;
+      background: #2A2410;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      box-shadow:
+        inset 0 2px 6px rgba(0,0,0,0.5),
+        0 3px 0 rgba(0,0,0,0.25);
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background:
+        linear-gradient(180deg, #FFFCEA, var(--fluoro-hot) 50%, #E6BC3A);
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 18px var(--fluoro-hot),
+        inset 0 0 12px rgba(255,255,255,0.6);
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -60%;
+      width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent);
+      animation: shimmer 2.2s ease infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { left: -60%; }
+      100% { left: 120%; }
+    }
+
+    /* ─── Layout ─────────────────────────────── */
+    .columns {
+      display: grid;
+      grid-template-columns: 200px 1fr 200px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .crew-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .crew-img {
+      width: 100%;
+      max-width: 180px;
+      filter: drop-shadow(0 8px 16px var(--shadow));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .crew-img.delay { animation-delay: -2s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50%      { transform: translateY(-10px) rotate(1.5deg); }
+    }
+
+    .crew-badge {
+      background: var(--ink);
+      color: var(--fluoro-hot);
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      padding: 10px 14px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .crew-badge::before {
+      content: '';
+      position: absolute;
+      top: -7px; left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 12px; height: 12px;
+      background: var(--ink);
+    }
+
+    .crew-badge .name {
+      font-size: 0.88rem;
+      color: var(--fluoro-hot);
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    .crew-badge.alt .name { color: #B0E1FF; }
+    .crew-badge.alt { color: #E6F4FF; }
+
+    /* ─── Checklist ──────────────────────────── */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .check-item {
+      background: var(--card);
+      border: 2px solid var(--card-edge);
+      border-radius: 4px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow:
+        0 4px 0 rgba(80, 60, 0, 0.35),
+        0 8px 16px rgba(0,0,0,0.18);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .check-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: linear-gradient(180deg, var(--fluoro-hot), var(--wall-deep));
+    }
+
+    .check-item:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 rgba(80, 60, 0, 0.4),
+        0 14px 22px rgba(0,0,0,0.25);
+    }
+
+    .check-item:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .check-item.done {
+      background: var(--card-deep);
+      border-color: var(--ink-soft);
+    }
+
+    .check-item.done::before {
+      background: linear-gradient(180deg, #6BBE3A, #2F8023);
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.03); }
+      70%  { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    .check-item.popping { animation: pop 0.35s ease forwards; }
+
+    .cb-ring {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 4px;
+      border: 2.5px solid var(--ink);
+      background: var(--ceiling);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
+    }
+
+    .cb-ring::after {
+      content: '✓';
+      color: var(--ceiling);
+      font-weight: 900;
+      font-size: 1.2rem;
+      opacity: 0;
+      transform: scale(0.4) rotate(-15deg);
+      transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-item.done .cb-ring {
+      background: #2F8023;
+      border-color: #1F5817;
+      transform: scale(1.05);
+      box-shadow:
+        0 0 14px rgba(107, 190, 58, 0.6),
+        inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .check-item.done .cb-ring::after {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .item-emoji {
+      font-size: 1.7rem;
+      line-height: 1;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-says {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      transition: color 0.2s;
+    }
+
+    .check-item.done .item-says { color: #2F8023; }
+
+    .item-name {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-top: 4px;
+      transition: opacity 0.2s;
+    }
+
+    .check-item.done .item-name {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink);
+      text-decoration-thickness: 2.5px;
+      opacity: 0.6;
+    }
+
+    .item-note {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* ─── Celebration ────────────────────────── */
+    .celebration {
+      display: none;
+      margin-top: 22px;
+      background: var(--ink);
+      border: 2px solid var(--fluoro-hot);
+      border-radius: 6px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow:
+        0 0 40px rgba(255, 224, 122, 0.45),
+        0 8px 20px rgba(0,0,0,0.45),
+        inset 0 0 30px rgba(255, 224, 122, 0.08);
+      position: relative;
+      overflow: hidden;
+      color: var(--fluoro-hot);
+    }
+
+    .celebration.show {
+      display: block;
+      animation: pop-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pop-in {
+      0%   { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .celebration .launch-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--fluoro-hot);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      animation: flicker 5.5s infinite;
+    }
+
+    .celebration p {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 3.2vw, 1.5rem);
+      color: #FFF9D6;
+      line-height: 1.35;
+    }
+
+    .celebration p .accent {
+      color: var(--fluoro-hot);
+    }
+
+    /* ─── Reset ──────────────────────────────── */
+    .reset-wrap {
+      text-align: center;
+      margin-top: 22px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 10px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .reset-btn:hover {
+      background: var(--ink);
+      color: var(--fluoro-hot);
+    }
+
+    .reset-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* ─── Bottom: corridor view ──────────────────────── */
+    .corridor-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 40px 0 10px;
+    }
+
+    .corridor-wrap svg {
+      width: 100%;
+      max-width: 520px;
+      filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+    }
+
+    /* ─── Footer ─────────────────────────────── */
+    .footer {
+      text-align: center;
+      color: var(--ink-muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.74rem;
+      margin-top: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .switch-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 2px;
+    }
+
+    .switch-link:hover { color: var(--exit); border-color: var(--exit); }
+
+    /* ─── Responsive ─────────────────────────── */
+    @media (max-width: 740px) {
+      .ceiling { height: 70px; }
+      .ceiling::before, .ceiling::after { width: 36%; height: 28px; top: 14px; }
+
+      .header { padding: 26px 14px 18px; }
+
+      .columns {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 8px;
+      }
+
+      .crew-side:first-child  { grid-column: 1; grid-row: 1; }
+      .crew-side:last-child   { grid-column: 2; grid-row: 1; }
+      .columns > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+
+      .crew-side {
+        position: static;
+        padding: 0 0 14px;
+        gap: 10px;
+      }
+
+      .crew-img { max-width: 120px; }
+
+      .crew-badge {
+        font-size: 0.68rem;
+        padding: 8px 10px;
+      }
+
+      .check-item { padding: 14px 14px; gap: 12px; }
+
+      .cb-ring { width: 40px; height: 40px; min-width: 40px; }
+
+      .item-emoji { font-size: 1.5rem; }
+      .item-name  { font-size: 1.02rem; }
+
+      .checklist { gap: 10px; }
+    }
+
+    @media (min-width: 741px) and (max-width: 900px) {
+      .columns { grid-template-columns: 150px 1fr 150px; }
+      .crew-img { max-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fluorescent ceiling strip -->
+<div class="ceiling" aria-hidden="true"></div>
+
+<div class="page">
+
+  <!-- ─── Header ─────────────────────────────── -->
+  <header class="header">
+    <div class="level-tag"><span class="dot"></span><span id="level-stamp">LEVEL 0 · LOG // LOADING</span></div>
+    <h1>Henry's Morning Mission</h1>
+    <p class="subtitle">Five checks before you noclip out the front door. Hum to yourself if the lights buzz — it helps.</p>
+    <p class="agent-line">AGENT: HENRY · UNIT: MORNING · LEVEL 0 — "THE LOBBY"</p>
+  </header>
+
+  <!-- ─── Progress bar ───────────────────────── -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">0 of 5 checks</span>
+      <span class="pct" id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+  </div>
+
+  <!-- ─── Three-column layout ────────────────── -->
+  <div class="columns">
+
+    <!-- Left: Yellow Hazmat figure "AGENT Y" -->
+    <div class="crew-side">
+      <svg class="crew-img" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" aria-label="Agent Y, your yellow hazmat guide">
+        <defs>
+          <linearGradient id="suit-grad-y" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="#FFE05A"/>
+            <stop offset="55%" stop-color="#F4C12A"/>
+            <stop offset="100%" stop-color="#B88A12"/>
+          </linearGradient>
+          <linearGradient id="hood-grad-y" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="#FFEC7A"/>
+            <stop offset="100%" stop-color="#D4A720"/>
+          </linearGradient>
+          <radialGradient id="mask-shine" cx="0.35" cy="0.3" r="0.7">
+            <stop offset="0%"  stop-color="#5A5A5A"/>
+            <stop offset="60%" stop-color="#1F1F1F"/>
+            <stop offset="100%" stop-color="#000000"/>
+          </radialGradient>
+        </defs>
+
+        <!-- shadow on ground -->
+        <ellipse cx="110" cy="262" rx="55" ry="8" fill="#000000" opacity="0.3"/>
+
+        <!-- Legs -->
+        <path d="M82 200 Q78 240 84 256 L106 256 Q108 230 108 200 Z"
+              fill="url(#suit-grad-y)" stroke="#1F1A0A" stroke-width="2.5"/>
+        <path d="M138 200 Q142 240 136 256 L114 256 Q112 230 112 200 Z"
+              fill="url(#suit-grad-y)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <!-- Boots -->
+        <ellipse cx="92"  cy="258" rx="18" ry="8" fill="#0F0F0F" stroke="#000" stroke-width="2"/>
+        <ellipse cx="128" cy="258" rx="18" ry="8" fill="#0F0F0F" stroke="#000" stroke-width="2"/>
+        <rect x="74"  y="250" width="36" height="10" rx="3" fill="#1A1A1A" stroke="#000" stroke-width="2"/>
+        <rect x="110" y="250" width="36" height="10" rx="3" fill="#1A1A1A" stroke="#000" stroke-width="2"/>
+
+        <!-- Body / suit (loose) -->
+        <path d="M62 120
+                 Q56 145 60 175
+                 Q60 205 80 210
+                 L140 210
+                 Q160 205 160 175
+                 Q164 145 158 120
+                 Z"
+              fill="url(#suit-grad-y)" stroke="#1F1A0A" stroke-width="2.8"/>
+
+        <!-- subtle suit wrinkles -->
+        <path d="M80 145 Q95 155 110 152 Q125 155 140 145" fill="none" stroke="#9A7510" stroke-width="1.5" opacity="0.4"/>
+        <path d="M84 175 Q105 185 136 175" fill="none" stroke="#9A7510" stroke-width="1.5" opacity="0.4"/>
+
+        <!-- waist cinch -->
+        <path d="M68 192 Q110 200 152 192" fill="none" stroke="#8A6A0E" stroke-width="2" opacity="0.6"/>
+
+        <!-- Arms (down at sides) -->
+        <path d="M48 124 Q42 165 56 200 L72 200 Q70 165 66 124 Z"
+              fill="url(#suit-grad-y)" stroke="#1F1A0A" stroke-width="2.5"/>
+        <path d="M172 124 Q178 165 164 200 L148 200 Q150 165 154 124 Z"
+              fill="url(#suit-grad-y)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <!-- Gloves (black) -->
+        <ellipse cx="55" cy="208" rx="11" ry="14" fill="#0F0F0F" stroke="#000" stroke-width="2"/>
+        <ellipse cx="165" cy="208" rx="11" ry="14" fill="#0F0F0F" stroke="#000" stroke-width="2"/>
+
+        <!-- Hood -->
+        <path d="M58 110
+                 Q52 60 90 38
+                 Q110 28 130 38
+                 Q168 60 162 110
+                 Q162 120 152 122
+                 L68 122
+                 Q58 120 58 110 Z"
+              fill="url(#hood-grad-y)" stroke="#1F1A0A" stroke-width="2.8"/>
+
+        <!-- inner hood shadow framing the mask -->
+        <ellipse cx="110" cy="92" rx="38" ry="44" fill="#2A2410" opacity="0.55"/>
+
+        <!-- Gas mask face -->
+        <ellipse cx="110" cy="86" rx="32" ry="38" fill="url(#mask-shine)" stroke="#000" stroke-width="2.5"/>
+
+        <!-- Mask filter cans on sides -->
+        <ellipse cx="78"  cy="94" rx="10" ry="12" fill="#1A1A1A" stroke="#000" stroke-width="2.5"/>
+        <ellipse cx="142" cy="94" rx="10" ry="12" fill="#1A1A1A" stroke="#000" stroke-width="2.5"/>
+        <ellipse cx="78"  cy="91" rx="6" ry="3" fill="#3A3A3A" opacity="0.7"/>
+        <ellipse cx="142" cy="91" rx="6" ry="3" fill="#3A3A3A" opacity="0.7"/>
+
+        <!-- Mask eye lenses -->
+        <ellipse cx="98"  cy="80" rx="8" ry="10" fill="#0F0F0F" stroke="#000" stroke-width="1.5"/>
+        <ellipse cx="122" cy="80" rx="8" ry="10" fill="#0F0F0F" stroke="#000" stroke-width="1.5"/>
+        <!-- lens highlights -->
+        <ellipse cx="95"  cy="76" rx="2.5" ry="3.5" fill="#FFF6C2" opacity="0.85"/>
+        <ellipse cx="119" cy="76" rx="2.5" ry="3.5" fill="#FFF6C2" opacity="0.85"/>
+        <circle cx="100" cy="84" r="1" fill="#FFFFFF" opacity="0.6"/>
+        <circle cx="124" cy="84" r="1" fill="#FFFFFF" opacity="0.6"/>
+
+        <!-- mask center valve -->
+        <circle cx="110" cy="108" r="6" fill="#1A1A1A" stroke="#000" stroke-width="1.8"/>
+        <circle cx="110" cy="108" r="2.5" fill="#3A3A3A"/>
+
+        <!-- hood highlight -->
+        <path d="M70 60 Q85 45 100 42" stroke="#FFFAD0" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+        <!-- chest tag -->
+        <rect x="96" y="160" width="28" height="10" rx="1.5" fill="#1F1A0A"/>
+        <text x="110" y="167.5" text-anchor="middle" fill="#FFE07A" font-family="'Space Mono', monospace" font-size="7" font-weight="700">Y-001</text>
+      </svg>
+      <div class="crew-badge">
+        <span class="name">AGENT Y</span>
+        Suit up. Stick together.
+      </div>
+    </div>
+
+    <!-- Centre: Checklist -->
+    <div>
+      <div class="checklist" id="checklist"></div>
+      <div class="celebration" id="celebration">
+        <div class="launch-tag">◇ EXIT FOUND ◇ NOCLIP CLEARED ◇</div>
+        <p>You found the door, <span class="accent">Agent Henry.</span><br>Cleared for the surface. See you at school.</p>
+      </div>
+      <div class="reset-wrap">
+        <button class="reset-btn" id="reset-btn">↻ Re-enter Level 0</button>
+      </div>
+    </div>
+
+    <!-- Right: Almond Water mascot -->
+    <div class="crew-side">
+      <svg class="crew-img delay" viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg" aria-label="Almond, the almond water bottle companion">
+        <defs>
+          <linearGradient id="bottle-grad" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%"  stop-color="#D0EFFF"/>
+            <stop offset="45%" stop-color="#F8FCFF"/>
+            <stop offset="100%" stop-color="#9BC8E8"/>
+          </linearGradient>
+          <linearGradient id="label-grad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="#FFFCEF"/>
+            <stop offset="100%" stop-color="#E8E0C2"/>
+          </linearGradient>
+          <linearGradient id="cap-grad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%"  stop-color="#5BA6E0"/>
+            <stop offset="100%" stop-color="#2A6BA8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- ground shadow -->
+        <ellipse cx="110" cy="262" rx="48" ry="7" fill="#000000" opacity="0.28"/>
+
+        <!-- Bottle body -->
+        <path d="M75 90
+                 Q72 100 76 110
+                 L76 235
+                 Q76 250 92 254
+                 L128 254
+                 Q144 250 144 235
+                 L144 110
+                 Q148 100 145 90
+                 Z"
+              fill="url(#bottle-grad)" stroke="#1F1A0A" stroke-width="2.8"/>
+
+        <!-- Neck rim -->
+        <rect x="86" y="60" width="48" height="10" rx="3" fill="#D8E8F4" stroke="#1F1A0A" stroke-width="2.5"/>
+        <rect x="86" y="70" width="48" height="22" rx="2" fill="url(#bottle-grad)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <!-- Cap -->
+        <rect x="84" y="32" width="52" height="32" rx="4" fill="url(#cap-grad)" stroke="#1F1A0A" stroke-width="2.8"/>
+        <line x1="92"  y1="36" x2="92"  y2="60" stroke="#1A4A7A" stroke-width="1.5"/>
+        <line x1="100" y1="36" x2="100" y2="60" stroke="#1A4A7A" stroke-width="1.5"/>
+        <line x1="108" y1="36" x2="108" y2="60" stroke="#1A4A7A" stroke-width="1.5"/>
+        <line x1="116" y1="36" x2="116" y2="60" stroke="#1A4A7A" stroke-width="1.5"/>
+        <line x1="124" y1="36" x2="124" y2="60" stroke="#1A4A7A" stroke-width="1.5"/>
+
+        <!-- Label -->
+        <rect x="74" y="130" width="72" height="90" rx="3" fill="url(#label-grad)" stroke="#1F1A0A" stroke-width="2.5"/>
+
+        <!-- Label divider lines -->
+        <line x1="80" y1="138" x2="140" y2="138" stroke="#1F1A0A" stroke-width="1.5"/>
+        <line x1="80" y1="212" x2="140" y2="212" stroke="#1F1A0A" stroke-width="1.5"/>
+
+        <!-- Label text -->
+        <text x="110" y="155" text-anchor="middle" fill="#1F1A0A" font-family="'Space Mono', monospace" font-size="9" font-weight="700">ALMOND</text>
+        <text x="110" y="170" text-anchor="middle" fill="#1F1A0A" font-family="'Space Mono', monospace" font-size="9" font-weight="700">WATER</text>
+
+        <!-- Cute almond icon -->
+        <ellipse cx="110" cy="190" rx="13" ry="9" fill="#D4A05A" stroke="#1F1A0A" stroke-width="1.8" transform="rotate(-12 110 190)"/>
+        <path d="M104 188 Q110 184 116 188" stroke="#8A6018" stroke-width="1.2" fill="none"/>
+
+        <!-- Liquid level / bubbles -->
+        <rect x="78" y="225" width="64" height="22" rx="2" fill="#B6E0FA" opacity="0.6"/>
+        <circle cx="92"  cy="232" r="2.5" fill="#FFFFFF" opacity="0.9"/>
+        <circle cx="118" cy="240" r="2"   fill="#FFFFFF" opacity="0.8"/>
+        <circle cx="132" cy="230" r="1.8" fill="#FFFFFF" opacity="0.85"/>
+
+        <!-- Bottle highlight stripe -->
+        <path d="M82 96 Q80 165 84 240" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55"/>
+
+        <!-- Face on the bottle (cap area, peeking) -->
+        <circle cx="100" cy="100" r="3" fill="#1F1A0A"/>
+        <circle cx="120" cy="100" r="3" fill="#1F1A0A"/>
+        <circle cx="99"  cy="99" r="1" fill="#FFFFFF"/>
+        <circle cx="119" cy="99" r="1" fill="#FFFFFF"/>
+        <path d="M100 115 Q110 122 120 115" stroke="#1F1A0A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="crew-badge alt">
+        <span class="name">ALMOND</span>
+        Stay hydrated.
+      </div>
+    </div>
+
+  </div><!-- /columns -->
+
+  <!-- Bottom: Corridor view -->
+  <div class="corridor-wrap">
+    <svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="wall-l" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%"  stop-color="#A88A28"/>
+          <stop offset="100%" stop-color="#E0BB48"/>
+        </linearGradient>
+        <linearGradient id="wall-r" x1="1" x2="0" y1="0" y2="0">
+          <stop offset="0%"  stop-color="#A88A28"/>
+          <stop offset="100%" stop-color="#E0BB48"/>
+        </linearGradient>
+        <linearGradient id="floor-grad" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%"  stop-color="#8A7220"/>
+          <stop offset="100%" stop-color="#C9A434"/>
+        </linearGradient>
+        <linearGradient id="ceil-grad" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%"  stop-color="#E8E2C8"/>
+          <stop offset="100%" stop-color="#B0AC8C"/>
+        </linearGradient>
+      </defs>
+
+      <!-- far wall (vanishing point) -->
+      <rect x="220" y="80" width="80" height="60" fill="#C8A93D" stroke="#1F1A0A" stroke-width="2"/>
+
+      <!-- ceiling -->
+      <polygon points="0,0 520,0 300,80 220,80" fill="url(#ceil-grad)" stroke="#1F1A0A" stroke-width="2"/>
+      <!-- ceiling tile lines -->
+      <line x1="0"   y1="0"  x2="220" y2="80" stroke="#9A8E62" stroke-width="1.2"/>
+      <line x1="100" y1="0"  x2="240" y2="80" stroke="#9A8E62" stroke-width="0.8" opacity="0.5"/>
+      <line x1="200" y1="0"  x2="260" y2="80" stroke="#9A8E62" stroke-width="0.8" opacity="0.5"/>
+      <line x1="320" y1="0"  x2="280" y2="80" stroke="#9A8E62" stroke-width="0.8" opacity="0.5"/>
+      <line x1="420" y1="0"  x2="295" y2="80" stroke="#9A8E62" stroke-width="0.8" opacity="0.5"/>
+      <line x1="520" y1="0"  x2="300" y2="80" stroke="#9A8E62" stroke-width="1.2"/>
+
+      <!-- ceiling fluorescents -->
+      <rect x="80"  y="14" width="60" height="14" fill="#FFFAD0" opacity="0.95">
+        <animate attributeName="opacity" values="0.95;0.5;0.95;0.95;0.95" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="380" y="14" width="60" height="14" fill="#FFFAD0" opacity="0.95"/>
+      <rect x="225" y="50" width="30" height="8"  fill="#FFFAD0" opacity="0.9"/>
+      <rect x="265" y="50" width="30" height="8"  fill="#FFFAD0" opacity="0.9"/>
+
+      <!-- left wall -->
+      <polygon points="0,0 220,80 220,140 0,220" fill="url(#wall-l)" stroke="#1F1A0A" stroke-width="2"/>
+      <!-- right wall -->
+      <polygon points="520,0 300,80 300,140 520,220" fill="url(#wall-r)" stroke="#1F1A0A" stroke-width="2"/>
+
+      <!-- skirting -->
+      <polygon points="0,210 220,135 220,142 0,220" fill="#FFFCEC" opacity="0.5"/>
+      <polygon points="520,210 300,135 300,142 520,220" fill="#FFFCEC" opacity="0.5"/>
+
+      <!-- floor -->
+      <polygon points="0,220 220,140 300,140 520,220" fill="url(#floor-grad)" stroke="#1F1A0A" stroke-width="2"/>
+
+      <!-- floor depth lines -->
+      <line x1="0"   y1="220" x2="220" y2="140" stroke="#7A6520" stroke-width="1"/>
+      <line x1="520" y1="220" x2="300" y2="140" stroke="#7A6520" stroke-width="1"/>
+
+      <!-- Column on left -->
+      <rect x="80" y="100" width="36" height="80" fill="#E8DDA0" stroke="#1F1A0A" stroke-width="2"/>
+
+      <!-- Tiny EXIT door on far wall -->
+      <rect x="252" y="108" width="16" height="28" fill="#1F1A0A" stroke="#1F1A0A" stroke-width="1.5"/>
+      <text x="260" y="103" text-anchor="middle" fill="#C0392B" font-family="'Space Mono', monospace" font-size="7" font-weight="700">EXIT</text>
+
+      <!-- Wallpaper damask hint (subtle dots) -->
+      <g opacity="0.18" fill="#FFFAD0">
+        <circle cx="20"  cy="60"  r="1.5"/>
+        <circle cx="60"  cy="100" r="1.5"/>
+        <circle cx="100" cy="60"  r="1.5"/>
+        <circle cx="150" cy="100" r="1.5"/>
+        <circle cx="500" cy="60"  r="1.5"/>
+        <circle cx="460" cy="100" r="1.5"/>
+        <circle cx="420" cy="60"  r="1.5"/>
+        <circle cx="370" cy="100" r="1.5"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="footer" id="footer-line">Built for Agent Henry · Level 0 · Morning Unit</div>
+  <div style="text-align:center;">
+    <a class="switch-link" href="./afternoon.html">Switch to Afternoon Unit →</a>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  /* ═══════════════════════════════════════════════════════════════
+     Henry's Backrooms — Morning checklist
+  ═══════════════════════════════════════════════════════════════ */
+
+  const CONFIG = {
+    storageKey: "henry-backrooms-morning",
+    levelLabel: "LEVEL 0 · MORNING LOG",
+  };
+
+  const ITEMS = [
+    { id: 'dress',     emoji: '👕', says: 'Check · 01 // Suit up',          name: 'Get dressed',         note: 'Level 0 dress code: school uniform' },
+    { id: 'breakfast', emoji: '🥣', says: 'Check · 02 // Refuel',           name: 'Eat breakfast',       note: 'Vending alcove in the kitchen' },
+    { id: 'bathroom',  emoji: '🚪', says: 'Check · 03 // Restroom',         name: 'Use the bathroom',    note: 'Door at the end of the corridor' },
+    { id: 'teeth',     emoji: '🪥', says: 'Check · 04 // Decontaminate',    name: 'Brush your teeth',    note: 'Two minutes at the sink' },
+    { id: 'bag',       emoji: '🎒', says: 'Check · 05 // Survival pack',    name: 'Get your school bag', note: 'By the front door — noclip ready' },
+  ];
+
+  /* ═══════════════════════════════════════════════════════════════ */
+
+  // Header / level stamp
+  const today = new Date();
+  const dateStr = today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('level-stamp').textContent = `${CONFIG.levelLabel} · ${dateStr}`;
+
+  // State (keyed by date so it resets each day)
+  const todayKey = () => `${CONFIG.storageKey}-` + new Date().toISOString().slice(0, 10);
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(todayKey()) || '{}'); } catch(e) { state = {}; }
+  const saveState = () => localStorage.setItem(todayKey(), JSON.stringify(state));
+
+  function render() {
+    const container = document.getElementById('checklist');
+    container.innerHTML = '';
+
+    ITEMS.forEach(item => {
+      const done = !!state[item.id];
+      const el = document.createElement('div');
+      el.className = 'check-item' + (done ? ' done' : '');
+      el.setAttribute('role', 'checkbox');
+      el.setAttribute('aria-checked', String(done));
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', item.name);
+
+      el.innerHTML = `
+        <div class="cb-ring"></div>
+        <div class="item-emoji">${item.emoji}</div>
+        <div class="item-body">
+          <div class="item-says">${item.says}</div>
+          <div class="item-name">${item.name}</div>
+          ${item.note ? `<div class="item-note">${item.note}</div>` : ''}
+        </div>
+      `;
+
+      el.addEventListener('click', () => toggle(item.id, el));
+      el.addEventListener('keydown', e => {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(item.id, el); }
+      });
+
+      container.appendChild(el);
+    });
+
+    updateProgress();
+  }
+
+  function toggle(id, el) {
+    state[id] = !state[id];
+    saveState();
+    const done = state[id];
+    el.classList.toggle('done', done);
+    el.setAttribute('aria-checked', String(done));
+    el.classList.remove('popping');
+    void el.offsetWidth;
+    el.classList.add('popping');
+    el.addEventListener('animationend', () => el.classList.remove('popping'), { once: true });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const required  = ITEMS.filter(i => !i.optional);
+    const doneCount = required.filter(i => state[i.id]).length;
+    const total     = required.length;
+    const pct       = Math.round((doneCount / total) * 100);
+
+    document.getElementById('prog-fill').style.width  = pct + '%';
+    document.getElementById('prog-label').textContent = `${doneCount} of ${total} checks`;
+    document.getElementById('prog-pct').textContent   = pct + '%';
+
+    const cel = document.getElementById('celebration');
+    const wasShown = cel.classList.contains('show');
+    if (doneCount === total) {
+      cel.classList.add('show');
+      if (!wasShown) launchConfetti();
+    } else {
+      cel.classList.remove('show');
+    }
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    state = {};
+    saveState();
+    render();
+  });
+
+  /* ─── Confetti when complete ─── */
+  function launchConfetti() {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:50;';
+    document.body.appendChild(canvas);
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx     = canvas.getContext('2d');
+
+    const colors = ['#FFE07A','#FFF6C2','#C8A93D','#E8E2C8','#B88A12','#FFFFFF'];
+    const pieces = Array.from({ length: 110 }, () => ({
+      x:    canvas.width  * 0.5,
+      y:    canvas.height * 0.5,
+      vx:   (Math.random() - 0.5) * 16,
+      vy:   (Math.random() - 0.95) * 14,
+      r:    3 + Math.random() * 5,
+      rot:  Math.random() * Math.PI,
+      vr:   (Math.random() - 0.5) * 0.3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1,
+      decay: 0.010 + Math.random() * 0.008,
+      shape: Math.random() < 0.4 ? 'square' : 'circle',
+    }));
+
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.vy += 0.38;
+        p.rot += p.vr;
+        p.life -= p.decay;
+        if (p.life <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = p.life * 0.9;
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        if (p.shape === 'square') {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.r, -p.r, p.r * 2, p.r * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      if (pieces.some(p => p.life > 0)) requestAnimationFrame(step);
+      else canvas.remove();
+    }
+    requestAnimationFrame(step);
+  }
+
+  render();
+</script>
+</body>
+</html>
